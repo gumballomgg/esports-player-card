@@ -1,0 +1,114 @@
+/* Esports Player Card. Все цвета и размеры собраны в переменных (разделе :root). */
+:root {
+  --color-bg: #F7F8FA;
+  --color-surface: #FFFFFF;
+  --color-text: #1B1F24;
+  --color-muted: #5B6470;
+  --color-primary: #2F5BEA;
+  --color-primary-hover: #2447C0;
+  --color-border: #DDE1E7;
+
+  --radius: 8px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --container-width: 960px;
+}
+
+/* Сброс отступов и единая модель размеров */
+* { box-sizing: border-box; }
+html, body, h1, h2, h3, p { margin: 0; padding: 0; }
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1 { font-size: 28px; margin-bottom: var(--space-2); }
+h2 { font-size: 22px; margin-bottom: var(--space-2); }
+h3 { font-size: 18px; margin-bottom: var(--space-2); }
+
+a { color: var(--color-primary); }
+a:hover { text-decoration: underline; }
+
+.muted { color: var(--color-muted); }
+
+/* Контейнер по центру страницы */
+.container {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 0 var(--space-3);
+}
+
+/* Шапка */
+.site-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+}
+.logo {
+  font-weight: 700;
+  font-size: 20px;
+  text-decoration: none;
+}
+
+main.container {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+}
+
+/* Подвал */
+.site-footer {
+  margin-top: var(--space-5);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* Кнопки */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-primary { background: var(--color-primary); color: #fff; }
+.btn-primary:hover { background: var(--color-primary-hover); text-decoration: none; }
+.btn-secondary { background: var(--color-surface); color: var(--color-primary); border-color: var(--color-primary); }
+.btn-secondary:hover { background: #EEF2FF; text-decoration: none; }
+
+/* Блоки главной */
+.hero { padding: var(--space-5) 0; }
+
+/* Сетка: на телефоне одна колонка, от 641px три колонки */
+.grid-3 {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+}
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+
+@media (min-width: 641px) {
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+}
