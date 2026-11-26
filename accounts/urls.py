@@ -6,4 +6,5 @@ app_name = "accounts"
 
 urlpatterns = [
     path("players/", views.player_list, name="player_list"),
+    path("players/<str:username>/", views.player_detail, name="player_detail"),
 ]

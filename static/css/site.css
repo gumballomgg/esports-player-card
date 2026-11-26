@@ -113,9 +113,9 @@ main.container {
   .grid-3 { grid-template-columns: repeat(3, 1fr); }
 }
 
-.avatar {  
-  width: 64px;
-  height: 64px;
+.avatar {
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   object-fit: cover;
 }

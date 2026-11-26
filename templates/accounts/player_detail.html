@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ player.username }} — Esports Player Card{% endblock %}
+
+{% block content %}
+<section class="card">
+  {% if player.avatar_url %}
+    <img class="avatar" src="{{ player.avatar_url }}" alt="Аватарка {{ player.username }}">
+  {% endif %}
+
+  <h1>{{ player.username }}</h1>
+
+  {% if player.is_organizer %}
+    <p><strong>Организатор турнира</strong></p>
+  {% endif %}
+
+  {% if player.description %}
+    <p>{{ player.description }}</p>
+  {% else %}
+    <p class="muted">Описание не заполнено.</p>
+  {% endif %}
+
+  <p><a href="{% url 'accounts:player_list' %}">← Ко всем игрокам</a></p>
+</section>
+{% endblock %}

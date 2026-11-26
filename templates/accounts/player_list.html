@@ -8,7 +8,7 @@
 <div class="grid-3">
   {% for player in players %}
     <div class="card">
-      <h3>{{ player.username }}</h3>
+      <h3><a href="{% url 'accounts:player_detail' player.username %}">{{ player.username }}</a></h3>
       <p class="muted">{{ player.description }}</p>
     </div>
   {% empty %}
