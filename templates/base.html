@@ -7,14 +7,41 @@
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="logo" href="{% url 'web:home' %}">EPC</a>
-      <a href="{% url 'accounts:player_list' %}"> Игроки</a>
+ <header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="{% url 'web:home' %}">EPC</a>
+
+    <nav class="nav">
+      <a href="{% url 'accounts:player_list' %}">Игроки</a>
+    </nav>
+
+    <div class="header-right">
+      {% if user.is_authenticated %}
+        {% if user.is_superuser %}
+          <a href="{% url 'admin:index' %}">Админка</a>
+        {% else %}
+          <a href="{% url 'accounts:player_detail' user.username %}">{{ user.username }}</a>
+        {% endif %}
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-link">Выйти</button>
+        </form>
+      {% else %}
+        <a href="{% url 'accounts:login' %}">Войти</a>
+        <a class="btn btn-primary" href="{% url 'accounts:register' %}">Регистрация</a>
+      {% endif %}
     </div>
-  </header>
+  </div>
+</header>
 
   <main class="container">
+    {% if messages %}
+<div class="messages">
+  {% for message in messages %}
+    <div class="message message-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
     {% block content %}{% endblock %}
   </main>
 

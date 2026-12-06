@@ -119,3 +119,49 @@ main.container {
   border-radius: 50%;
   object-fit: cover;
 }
+
+/* Шапка: навигация и правая часть */
+.header-inner { gap: var(--space-4); }
+.nav { display: flex; gap: var(--space-3); flex: 1; }
+.header-right { display: flex; align-items: center; gap: var(--space-3); }
+.header-right form { margin: 0; }
+
+/* Кнопка, которая выглядит как ссылка (для «Выйти») */
+.btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.btn-link:hover { text-decoration: underline; }
+
+/* Формы */
+.form-box { max-width: 480px; margin: var(--space-4) auto; }
+.form-box p { margin-bottom: var(--space-3); }
+.form-box label { display: block; margin-bottom: var(--space-1); font-weight: 600; }
+.form-box input[type="text"],
+.form-box input[type="password"],
+.form-box input[type="email"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font: inherit;
+}
+.form-box .helptext { display: block; font-size: 14px; color: var(--color-muted); }
+.errorlist { list-style: none; padding: 0; margin: 0 0 var(--space-2); color: #C62828; font-size: 14px; }
+
+/* Сообщения */
+.messages { margin-bottom: var(--space-3); }
+.message {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  margin-bottom: var(--space-2);
+}
+.message-success { border-color: #1E8E4A; }
+.message-error { border-color: #C62828; }

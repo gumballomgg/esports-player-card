@@ -1,5 +1,8 @@
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from .models import User
+from django.contrib import messages
+from django.contrib.auth import login
+from .forms import RegisterForm
 
 def player_list(request):
     players = User.objects.filter(is_superuser=False).order_by("username")
@@ -8,3 +11,15 @@ def player_list(request):
 def player_detail(request, username):
     player = get_object_or_404(User, username=username, is_superuser=False)
     return render(request, "accounts/player_detail.html", {"player": player})
+
+def register(request):
+    if request.method == "POST":
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, "Регистрация прошла успешно. Добро пожаловать!")
+            return redirect("accounts:player_detail", username=user.username)
+    else:
+        form = RegisterForm()
+    return render(request, "accounts/register.html", {"form": form})

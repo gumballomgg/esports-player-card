@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — Esports Player Card{% endblock %}
+
+{% block content %}
+<section class="card form-box">
+  <h1>Регистрация</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+  </form>
+
+  <p class="muted">Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войти</a></p>
+</section>
+{% endblock %}
