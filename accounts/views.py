@@ -2,7 +2,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .models import User
 from django.contrib import messages
 from django.contrib.auth import login
-from .forms import RegisterForm
+from .forms import RegisterForm, ProfileForm
+from django.contrib.auth.decorators import login_required
 
 def player_list(request):
     players = User.objects.filter(is_superuser=False).order_by("username")
@@ -23,3 +24,15 @@ def register(request):
     else:
         form = RegisterForm()
     return render(request, "accounts/register.html", {"form": form})
+
+@login_required
+def profile_edit(request):
+    if request.method == "POST":
+        form = ProfileForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Профиль сохранён.")
+            return redirect("accounts:player_detail", username=request.user.username)
+    else:
+        form = ProfileForm(instance=request.user)
+    return render(request, "accounts/profile_edit.html", {"form": form})

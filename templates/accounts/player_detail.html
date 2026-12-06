@@ -20,6 +20,10 @@
     <p class="muted">Описание не заполнено.</p>
   {% endif %}
 
+  {% if user == player %}
+    <p><a class="btn btn-secondary" href="{% url 'accounts:profile_edit' %}">Редактировать профиль</a></p>
+  {% endif %}
+
   <p><a href="{% url 'accounts:player_list' %}">← Ко всем игрокам</a></p>
 </section>
 {% endblock %}

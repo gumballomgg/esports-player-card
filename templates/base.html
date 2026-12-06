@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
- <header class="site-header">
+ <header class="site-header"><header class="site-header">
   <div class="container header-inner">
     <a class="logo" href="{% url 'web:home' %}">EPC</a>
 
@@ -21,6 +21,7 @@
           <a href="{% url 'admin:index' %}">Админка</a>
         {% else %}
           <a href="{% url 'accounts:player_detail' user.username %}">{{ user.username }}</a>
+          <a href="{% url 'accounts:profile_edit' %}">Редактировать профиль</a>
         {% endif %}
         <form method="post" action="{% url 'accounts:logout' %}">
           {% csrf_token %}

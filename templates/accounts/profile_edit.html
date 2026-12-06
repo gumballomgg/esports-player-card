@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Редактировать профиль — Esports Player Card{% endblock %}
+
+{% block content %}
+<section class="card form-box">
+  <h1>Редактировать профиль</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+  </form>
+
+  <p><a href="{% url 'accounts:player_detail' user.username %}">Отмена</a></p>
+</section>
+{% endblock %}
