@@ -5,26 +5,22 @@ Django settings for config project.
 """
 
 import os
-from dotenv import load_dotenv
-
 from pathlib import Path
 
-# Корень проекта: папка, где лежит manage.py
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
-
+# Читаем секреты и настройки из файла .env (если он есть)
 load_dotenv(BASE_DIR / ".env")
+
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-insecure-key")
+DEBUG = os.environ.get("DEBUG", "1") == "1"
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 
-
-
-DEBUG = True
-
-ALLOWED_HOSTS = []
-
-
-# Application definition
+# На настоящем сервере небезопасный ключ запрещён
+if not DEBUG and SECRET_KEY == "dev-only-insecure-key":
+    raise RuntimeError("Задай SECRET_KEY в переменных окружения")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -67,7 +63,6 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "config.wsgi.application"
-
 
 # Database (по умолчанию SQLite)
 

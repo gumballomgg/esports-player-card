@@ -2,10 +2,22 @@
 .venv/
 venv/
 
+# Секреты
+.env
+
 # Python
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
 
-# Локальная база и секреты
+# Django
+staticfiles/
+media/
 db.sqlite3
-.env
+
+# Редакторы и системные файлы
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
