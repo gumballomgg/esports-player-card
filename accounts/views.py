@@ -2,7 +2,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .models import User
 from django.contrib import messages
 from django.contrib.auth import login
-from .forms import RegisterForm, ProfileForm
+from .forms import PlayerFilterForm, ProfileForm, RegisterForm
 from django.contrib.auth.decorators import login_required
 
 def player_list(request):
@@ -36,3 +36,17 @@ def profile_edit(request):
     else:
         form = ProfileForm(instance=request.user)
     return render(request, "accounts/profile_edit.html", {"form": form})
+
+def player_list(request):
+    form = PlayerFilterForm(request.GET)
+    players = User.objects.filter(is_superuser=False)
+
+    if form.is_valid():
+        q = form.cleaned_data["q"]
+        if q:
+            players = players.filter(username__icontains=q)
+        if form.cleaned_data["only_organizers"]:
+            players = players.filter(is_organizer=True)
+
+    players = players.order_by("username")
+    return render(request, "accounts/player_list.html", {"players": players, "form": form})

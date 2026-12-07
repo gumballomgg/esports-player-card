@@ -5,14 +5,37 @@
 {% block content %}
 <h1>Игроки</h1>
 
+<form method="get" class="filter-form">
+  <div class="filter-field">
+    <label for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>
+    {{ form.q }}
+  </div>
+
+  <label class="checkbox-label">
+    {{ form.only_organizers }}
+    {{ form.only_organizers.label }}
+  </label>
+
+  <button type="submit" class="btn btn-primary">Найти</button>
+  <a class="btn btn-secondary" href="{% url 'accounts:player_list' %}">Сбросить</a>
+</form>
+
+<p class="muted">Найдено: {{ players|length }}</p>
+
 <div class="grid-3">
   {% for player in players %}
     <div class="card">
+      {% if player.avatar_url %}
+        <img class="avatar" src="{{ player.avatar_url }}" alt="Аватарка {{ player.username }}">
+      {% endif %}
       <h3><a href="{% url 'accounts:player_detail' player.username %}">{{ player.username }}</a></h3>
+      {% if player.is_organizer %}
+        <p><strong>Организатор турнира</strong></p>
+      {% endif %}
       <p class="muted">{{ player.description }}</p>
     </div>
   {% empty %}
-    <p class="muted">Пока нет ни одного игрока.</p>
+    <p class="muted">Никого не найдено. Попробуйте изменить запрос.</p>
   {% endfor %}
 </div>
 {% endblock %}

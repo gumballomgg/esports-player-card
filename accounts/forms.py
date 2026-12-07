@@ -16,3 +16,7 @@ class ProfileForm(forms.ModelForm):
         widgets = {
             "description": forms.Textarea(attrs={"rows": 4}),
         }
+
+class PlayerFilterForm(forms.Form):
+    q = forms.CharField(label="Поиск по имени", required=False, max_length=50)
+    only_organizers = forms.BooleanField(label="Только организаторы", required=False)
