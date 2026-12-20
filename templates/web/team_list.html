@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Команды — Esports Player Card{% endblock %}
+
+{% block content %}
+<h1>Команды</h1>
+
+<div class="actions">
+  {% if user.is_authenticated %}
+    <a class="btn btn-primary" href="{% url 'web:team_create' %}">Создать команду</a>
+  {% endif %}
+</div>
+
+<div class="grid-3">
+  {% for team in teams %}
+    <div class="card">
+      <h3>
+        <a href="{% url 'web:team_detail' team.id %}">{{ team.name }}</a>
+      </h3>
+      <p><strong>Игра:</strong> {{ team.get_game_display }}</p>
+      <p><strong>Капитан:</strong> {{ team.captain.username }}</p>
+      <p><strong>Участников:</strong> {{ team.members.count }}</p>
+      <p class="muted">{{ team.description }}</p>
+      <a class="btn btn-secondary" href="{% url 'web:team_detail' team.id %}">Подробнее</a>
+    </div>
+  {% empty %}
+    <p class="muted">Пока нет созданных команд.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}{{ team.name }} — Esports Player Card{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>{{ team.name }}</h1>
+
+  <p><strong>Игра:</strong> {{ team.get_game_display }}</p>
+  <p><strong>Капитан:</strong> {{ team.captain.username }}</p>
+
+  {% if team.description %}
+    <p>{{ team.description }}</p>
+  {% else %}
+    <p class="muted">Описание не заполнено.</p>
+  {% endif %}
+
+  <h3>Участники</h3>
+
+  <ul>
+    {% for member in team.members.all %}
+      <li>
+        <a href="{% url 'accounts:player_detail' member.username %}">
+          {{ member.username }}
+        </a>
+      </li>
+    {% empty %}
+      <li>Участников пока нет.</li>
+    {% endfor %}
+  </ul>
+
+  <a class="btn btn-secondary" href="{% url 'web:team_list' %}">← Ко всем командам</a>
+</section>
+{% endblock %}

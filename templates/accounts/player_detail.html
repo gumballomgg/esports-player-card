@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}{{ player.username }} — Esports Player Card{% endblock %}
@@ -19,6 +20,13 @@
   {% else %}
     <p class="muted">Описание не заполнено.</p>
   {% endif %}
+
+  <h3>Игровой профиль</h3>
+
+  <p><strong>Игра:</strong> {{ player.get_game_display|default:"Не указана" }}</p>
+  <p><strong>Роль:</strong> {{ player.get_role_display|default:"Не указана" }}</p>
+  <p><strong>Регион:</strong> {{ player.get_region_display|default:"Не указан" }}</p>
+  <p><strong>Язык:</strong> {{ player.get_language_display|default:"Не указан" }}</p>
 
   {% if user == player %}
     <p><a class="btn btn-secondary" href="{% url 'accounts:profile_edit' %}">Редактировать профиль</a></p>

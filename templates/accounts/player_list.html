@@ -16,6 +16,27 @@
     {{ form.only_organizers.label }}
   </label>
 
+  <div class="filter-field">
+    <label for="{{ form.game.id_for_label }}">{{ form.game.label }}</label>
+    {{ form.game }}
+  </div>
+
+  <div class="filter-field">
+    <label for="{{ form.role.id_for_label }}">{{ form.role.label }}</label>
+    {{ form.role }}
+  </div>
+
+  <div class="filter-field">
+    <label for="{{ form.region.id_for_label }}">{{ form.region.label }}</label>
+    {{ form.region }}
+  </div>
+
+  <div class="filter-field">
+    <label for="{{ form.language.id_for_label }}">{{ form.language.label }}</label>
+    {{ form.language }}
+  </div>
+
+
   <button type="submit" class="btn btn-primary">Найти</button>
   <a class="btn btn-secondary" href="{% url 'accounts:player_list' %}">Сбросить</a>
 </form>
