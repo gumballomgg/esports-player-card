@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Заявки — {{ team.name }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Заявки команды {{ team.name }}</h1>
+
+  {% for application in applications %}
+    <div class="card">
+      <h3>
+        <a href="{% url 'accounts:player_detail' application.player.username %}">
+          {{ application.player.username }}
+        </a>
+      </h3>
+
+      <p>
+        <strong>Статус:</strong>
+        {{ application.get_status_display }}
+      </p>
+
+      {% if application.status == "pending" %}
+        <div class="actions">
+          <form method="post" action="{% url 'web:application_update' application.id 'accept' %}">
+            {% csrf_token %}
+            <button class="btn btn-primary" type="submit">Принять</button>
+          </form>
+
+          <form method="post" action="{% url 'web:application_update' application.id 'reject' %}">
+            {% csrf_token %}
+            <button class="btn btn-secondary" type="submit">Отклонить</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p class="muted">Заявок пока нет.</p>
+  {% endfor %}
+
+  <a class="btn btn-secondary" href="{% url 'web:team_detail' team.id %}">
+    Вернуться к команде
+  </a>
+</section>
+{% endblock %}

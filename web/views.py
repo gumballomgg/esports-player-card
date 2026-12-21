@@ -1,7 +1,8 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Team
+from django.views.decorators.http import require_POST
+from django.contrib import messages
+from .models import Team, TeamApplication
 from .forms import TeamForm
 
 
@@ -33,4 +34,145 @@ def team_create(request):
 
 def team_detail(request, team_id):
     team = get_object_or_404(Team, id=team_id)
-    return render(request, "web/team_detail.html", {"team": team})
+
+    can_apply = False
+
+    if request.user.is_authenticated:
+        already_applied = TeamApplication.objects.filter(
+            team=team,
+            player=request.user
+        ).exists()
+
+        already_in_team = Team.objects.filter(
+            game=team.game,
+            members=request.user
+        ).exists()
+
+        can_apply = (
+            team.captain != request.user
+            and not already_in_team
+            and not already_applied
+        )
+
+    return render(request, "web/team_detail.html", {
+        "team": team,
+        "can_apply": can_apply,
+    })
+
+@login_required
+@require_POST
+def team_apply(request, team_id):
+    team = get_object_or_404(Team, id=team_id)
+
+    if team.captain == request.user:
+        messages.error(request, "Ты уже являешься капитаном этой команды.")
+
+    elif team.members.filter(id=request.user.id).exists():
+        messages.error(request, "Ты уже состоишь в этой команде.")
+
+    elif Team.objects.filter(
+        game=team.game,
+        members=request.user
+    ).exists():
+        messages.error(request, "Ты уже состоишь в команде по этой игре.")
+
+    elif TeamApplication.objects.filter(
+        team=team,
+        player=request.user
+    ).exists():
+        messages.error(request, "Ты уже отправлял заявку в эту команду.")
+
+    else:
+        TeamApplication.objects.create(
+            team=team,
+            player=request.user
+        )
+        messages.success(request, "Заявка успешно отправлена!")
+
+    return redirect("web:team_detail", team_id=team.id)
+@login_required
+def team_applications(request, team_id):
+    team = get_object_or_404(Team, id=team_id)
+
+    if team.captain != request.user:
+        messages.error(request, "Управлять заявками может только капитан команды.")
+        return redirect("web:team_detail", team_id=team.id)
+
+    applications = TeamApplication.objects.filter(
+        team=team
+    ).select_related("player").order_by("-created_at")
+
+    return render(request, "web/team_applications.html", {
+        "team": team,
+        "applications": applications,
+    })
+
+
+@login_required
+@require_POST
+def application_update(request, application_id, action):
+    application = get_object_or_404(
+        TeamApplication,
+        id=application_id,
+        team__captain=request.user
+    )
+
+    if application.status != "pending":
+        messages.error(request, "Эта заявка уже обработана.")
+
+    elif action == "accept":
+        already_in_team = Team.objects.filter(
+            game=application.team.game,
+            members=application.player
+        ).exists()
+
+        if already_in_team:
+            messages.error(request, "Игрок уже состоит в команде по этой игре.")
+        else:
+            application.team.members.add(application.player)
+            application.status = "accepted"
+            application.save(update_fields=["status"])
+            messages.success(request, "Игрок принят в команду!")
+
+    elif action == "reject":
+        application.status = "rejected"
+        application.save(update_fields=["status"])
+        messages.success(request, "Заявка отклонена.")
+
+    return redirect("web:team_applications", team_id=application.team.id)
+
+@login_required
+def team_edit(request, team_id):
+    team = get_object_or_404(Team, id=team_id)
+
+    if team.captain != request.user:
+        messages.error(request, "Редактировать команду может только капитан.")
+        return redirect("web:team_detail", team_id=team.id)
+
+    if request.method == "POST":
+        form = TeamForm(request.POST, instance=team)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Команда успешно обновлена!")
+            return redirect("web:team_detail", team_id=team.id)
+    else:
+        form = TeamForm(instance=team)
+
+    return render(request, "web/team_edit.html", {
+        "form": form,
+        "team": team,
+    })
+@login_required
+@require_POST
+def team_delete(request, team_id):
+    team = get_object_or_404(Team, id=team_id)
+
+    if team.captain != request.user:
+        messages.error(request, "Удалить команду может только капитан.")
+        return redirect("web:team_detail", team_id=team.id)
+
+    team.delete()
+    messages.success(request, "Команда успешно удалена!")
+
+    return redirect("web:team_list")

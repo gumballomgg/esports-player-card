@@ -1,7 +1,5 @@
 {% extends "base.html" %}
-
 {% block title %}Редактировать профиль — Esports Player Card{% endblock %}
-
 {% block content %}
 <section class="card form-box">
   <h1>Редактировать профиль</h1>
@@ -13,5 +11,10 @@
   </form>
 
   <p><a href="{% url 'accounts:player_detail' user.username %}">Отмена</a></p>
+  <p>
+  <a class="btn btn-secondary" href="{% url 'accounts:account_delete' %}">
+    Удалить аккаунт
+  </a>
+  </p>
 </section>
 {% endblock %}

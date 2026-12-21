@@ -1,10 +1,11 @@
-
 from django.shortcuts import get_object_or_404, redirect, render
 from .models import User
 from django.contrib import messages
 from django.contrib.auth import login
-from .forms import PlayerFilterForm, ProfileForm, RegisterForm
+from .forms import PlayerFilterForm, ProfileForm, RegisterForm, ModerationUserForm
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import logout
+from django.views.decorators.http import require_POST
 
 
 def player_list(request):
@@ -68,3 +69,46 @@ def profile_edit(request):
     else:
         form = ProfileForm(instance=request.user)
     return render(request, "accounts/profile_edit.html", {"form": form})
+@login_required
+def account_delete(request):
+    if request.method == "POST":
+        user = request.user
+        logout(request)
+        user.delete()
+
+        messages.success(request, "Аккаунт успешно удалён.")
+        return redirect("web:home")
+
+    return render(request, "accounts/account_delete.html")
+@login_required
+def moderation_panel(request):
+    if not request.user.is_staff:
+        messages.error(request, "Доступ разрешён только модераторам.")
+        return redirect("web:home")
+
+    users = User.objects.filter(is_superuser=False).order_by("username")
+
+    return render(request, "accounts/moderation_panel.html", {
+        "users": users,
+    })
+@login_required
+@require_POST
+def moderation_update(request, user_id):
+    if not request.user.is_staff:
+        messages.error(request, "Доступ разрешён только модераторам.")
+        return redirect("web:home")
+
+    player = get_object_or_404(
+        User,
+        id=user_id,
+        is_superuser=False,
+        is_staff=False
+    )
+
+    form = ModerationUserForm(request.POST, instance=player)
+
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Данные пользователя обновлены.")
+
+    return redirect("accounts:moderation_panel")

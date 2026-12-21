@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Модерация — Esports Player Card{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Панель модератора</h1>
+
+  <p class="muted">Управление зарегистрированными пользователями.</p>
+
+  {% for player in users %}
+    <div class="card">
+      <h3>
+        <a href="{% url 'accounts:player_detail' player.username %}">
+          {{ player.username }}
+        </a>
+      </h3>
+<form method="post" action="{% url 'accounts:moderation_update' player.id %}">
+  {% csrf_token %}
+
+  <label>
+    <input
+      type="checkbox"
+      name="is_active"
+      {% if player.is_active %}checked{% endif %}
+    >
+    Аккаунт активен
+  </label>
+
+  <label>
+    <input
+      type="checkbox"
+      name="is_organizer"
+      {% if player.is_organizer %}checked{% endif %}
+    >
+    Организатор
+  </label>
+
+  <button type="submit" class="btn btn-primary">
+    Сохранить изменения
+  </button>
+</form>
+
+
+      <p><strong>Email:</strong> {{ player.email|default:"Не указан" }}</p>
+
+      <p>
+        <strong>Статус аккаунта:</strong>
+        {% if player.is_active %}
+          Активен
+        {% else %}
+          Заблокирован
+        {% endif %}
+      </p>
+
+      <p>
+        <strong>Организатор:</strong>
+        {% if player.is_organizer %}Да{% else %}Нет{% endif %}
+      </p>
+    </div>
+  {% empty %}
+    <p class="muted">Пользователей пока нет.</p>
+  {% endfor %}
+</section>
+{% endblock %}

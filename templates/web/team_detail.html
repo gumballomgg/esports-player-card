@@ -1,7 +1,5 @@
 {% extends "base.html" %}
-
 {% block title %}{{ team.name }} — Esports Player Card{% endblock %}
-
 {% block content %}
 <section class="card">
   <h1>{{ team.name }}</h1>
@@ -29,6 +27,33 @@
     {% endfor %}
   </ul>
 
+{% if user == team.captain %}
+  <div class="actions">
+    <a class="btn btn-primary" href="{% url 'web:team_edit' team.id %}">
+      Редактировать команду
+    </a>
+
+    <form method="post" action="{% url 'web:team_delete' team.id %}">
+      {% csrf_token %}
+      <button class="btn btn-secondary" type="submit">
+        Удалить команду
+      </button>
+    </form>
+  </div>
+{% endif %}
+
+  {% if user == team.captain %}
+  <a class="btn btn-primary" href="{% url 'web:team_applications' team.id %}">
+    Заявки команды ({{ team.applications.count }})
+  </a>
+{% endif %}
+
   <a class="btn btn-secondary" href="{% url 'web:team_list' %}">← Ко всем командам</a>
+  {% if can_apply %}
+  <form method="post" action="{% url 'web:team_apply' team.id %}">
+    {% csrf_token %}
+    <button class="btn btn-primary" type="submit">Подать заявку</button>
+  </form>
+{% endif %}
 </section>
 {% endblock %}

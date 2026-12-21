@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление аккаунта — Esports Player Card{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Удаление аккаунта</h1>
+
+  <p>Ты действительно хочешь удалить свой аккаунт?</p>
+
+  <p class="muted">
+    Это действие необратимо. Твой профиль, команды и связанные заявки будут удалены.
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <button class="btn btn-primary" type="submit">
+      Да, удалить аккаунт
+    </button>
+
+    <a class="btn btn-secondary" href="{% url 'accounts:profile_edit' %}">
+      Отмена
+    </a>
+  </form>
+</section>
+{% endblock %}

@@ -30,3 +30,44 @@ class Team(models.Model):
 
     def __str__(self):
         return self.name
+
+class TeamApplication(models.Model):
+    STATUS_CHOICES = [
+        ("pending", "На рассмотрении"),
+        ("accepted", "Принята"),
+        ("rejected", "Отклонена"),
+    ]
+
+    team = models.ForeignKey(
+        Team,
+        on_delete=models.CASCADE,
+        related_name="applications",
+        verbose_name="Команда"
+    )
+
+    player = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="team_applications",
+        verbose_name="Игрок"
+    )
+
+    status = models.CharField(
+        "Статус заявки",
+        max_length=10,
+        choices=STATUS_CHOICES,
+        default="pending"
+    )
+
+    created_at = models.DateTimeField("Дата подачи", auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["team", "player"],
+                name="unique_team_application"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.player.username} — {self.team.name}"

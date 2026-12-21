@@ -1,6 +1,5 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
-
 from .models import User
 
 class RegisterForm(UserCreationForm):
@@ -12,7 +11,14 @@ class RegisterForm(UserCreationForm):
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = User
-        fields = ("description", "avatar_url")
+        fields = (
+            "description",
+            "avatar_url",
+            "game",
+            "role",
+            "region",
+            "language",
+        )
         widgets = {
             "description": forms.Textarea(attrs={"rows": 4}),
         }
@@ -41,3 +47,7 @@ class PlayerFilterForm(forms.Form):
         choices=[("", "Все языки")] + User.LANGUAGE_CHOICES,
         required=False
     )
+class ModerationUserForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ("is_active", "is_organizer")
