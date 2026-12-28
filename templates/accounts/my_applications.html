@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Мои заявки — Esports Player Card{% endblock %}
+
+{% block content %}
+<h1>Приглашения и заявки</h1>
+
+<section class="card">
+  <h2>Мои заявки</h2>
+
+  {% for application in sent_applications %}
+    <div class="card">
+      <h3>
+        <a href="{% url 'web:team_detail' application.team.id %}">
+          {{ application.team.name }}
+        </a>
+      </h3>
+      <p>Игра: {{ application.team.get_game_display }}</p>
+      <p>Статус: {{ application.get_status_display }}</p>
+      <p class="muted">Дата подачи: {{ application.created_at|date:"d.m.Y H:i" }}</p>
+    </div>
+  {% empty %}
+    <p class="muted">Ты пока не отправлял заявки в команды.</p>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>Заявки в мои команды</h2>
+
+  {% for application in received_applications %}
+    <div class="card">
+      <h3>{{ application.player.username }}</h3>
+      <p>
+        Команда:
+        <a href="{% url 'web:team_detail' application.team.id %}">
+          {{ application.team.name }}
+        </a>
+      </p>
+      <p>Статус: {{ application.get_status_display }}</p>
+      <p class="muted">Дата подачи: {{ application.created_at|date:"d.m.Y H:i" }}</p>
+
+      {% if application.status == "pending" %}
+        <form method="post" action="{% url 'web:application_update' application.id 'accept' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">Принять</button>
+        </form>
+
+        <form method="post" action="{% url 'web:application_update' application.id 'reject' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary">Отклонить</button>
+        </form>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p class="muted">В твои команды пока никто не подавал заявки.</p>
+  {% endfor %}
+</section>
+{% endblock %}

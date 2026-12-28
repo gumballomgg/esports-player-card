@@ -13,4 +13,5 @@ urlpatterns = [
     path("applications/<int:application_id>/<str:action>/", views.application_update, name="application_update"),
     path("teams/<int:team_id>/edit/", views.team_edit, name="team_edit"),
     path("teams/<int:team_id>/delete/", views.team_delete, name="team_delete"),
+    path("teams/<int:team_id>/members/<int:user_id>/remove/", views.team_remove_member, name="team_remove_member"),
 ]

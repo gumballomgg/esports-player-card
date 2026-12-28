@@ -71,3 +71,23 @@ class TeamApplication(models.Model):
 
     def __str__(self):
         return f"{self.player.username} — {self.team.name}"
+
+class Notification(models.Model):
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notifications",
+        verbose_name="Получатель"
+    )
+
+    message = models.CharField("Текст уведомления", max_length=255)
+
+    created_at = models.DateTimeField("Дата создания", auto_now_add=True)
+
+    is_read = models.BooleanField("Прочитано", default=False)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.recipient.username}: {self.message}"

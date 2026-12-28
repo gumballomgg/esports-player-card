@@ -21,6 +21,15 @@
         <a href="{% url 'accounts:player_detail' member.username %}">
           {{ member.username }}
         </a>
+
+        {% if user == team.captain and member != team.captain %}
+          <form method="post" action="{% url 'web:team_remove_member' team.id member.id %}">
+            {% csrf_token %}
+            <button class="btn btn-secondary" type="submit">
+              Исключить
+            </button>
+          </form>
+        {% endif %}
       </li>
     {% empty %}
       <li>Участников пока нет.</li>

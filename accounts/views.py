@@ -6,6 +6,9 @@ from .forms import PlayerFilterForm, ProfileForm, RegisterForm, ModerationUserFo
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
 from django.views.decorators.http import require_POST
+from django.core.paginator import Paginator
+from web.models import TeamApplication
+from web.models import Notification
 
 
 def player_list(request):
@@ -37,13 +40,21 @@ def player_list(request):
             players = players.filter(language=language)
 
     players = players.order_by("username")
-    return render(request, "accounts/player_list.html", {"players": players, "form": form})
+
+    paginator = Paginator(players, 10)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, "accounts/player_list.html", {
+        "players": page_obj,
+        "page_obj": page_obj,
+        "form": form,
+    })
 
 
 def player_detail(request, username):
-    player = get_object_or_404(User, username=username, is_superuser=False)
+    player = get_object_or_404(User, username=username)
     return render(request, "accounts/player_detail.html", {"player": player})
-
 
 def register(request):
     if request.method == "POST":
@@ -69,6 +80,8 @@ def profile_edit(request):
     else:
         form = ProfileForm(instance=request.user)
     return render(request, "accounts/profile_edit.html", {"form": form})
+
+
 @login_required
 def account_delete(request):
     if request.method == "POST":
@@ -80,6 +93,8 @@ def account_delete(request):
         return redirect("web:home")
 
     return render(request, "accounts/account_delete.html")
+
+
 @login_required
 def moderation_panel(request):
     if not request.user.is_staff:
@@ -91,6 +106,8 @@ def moderation_panel(request):
     return render(request, "accounts/moderation_panel.html", {
         "users": users,
     })
+
+
 @login_required
 @require_POST
 def moderation_update(request, user_id):
@@ -112,3 +129,30 @@ def moderation_update(request, user_id):
         messages.success(request, "Данные пользователя обновлены.")
 
     return redirect("accounts:moderation_panel")
+
+@login_required
+def my_applications(request):
+    sent_applications = TeamApplication.objects.filter(
+        player=request.user
+    ).select_related("team").order_by("-created_at")
+
+    received_applications = TeamApplication.objects.filter(
+        team__captain=request.user
+    ).select_related("team", "player").order_by("-created_at")
+
+    return render(request, "accounts/my_applications.html", {
+        "sent_applications": sent_applications,
+        "received_applications": received_applications,
+    })
+
+@login_required
+def my_notifications(request):
+    notifications = Notification.objects.filter(
+        recipient=request.user
+    )
+
+    notifications.filter(is_read=False).update(is_read=True)
+
+    return render(request, "accounts/my_notifications.html", {
+        "notifications": notifications,
+    })

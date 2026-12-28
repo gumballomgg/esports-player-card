@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Уведомления — Esports Player Card{% endblock %}
+
+{% block content %}
+<h1>Уведомления</h1>
+
+<section class="card">
+  {% for notification in notifications %}
+    <div class="card">
+      <p>{{ notification.message }}</p>
+      <p class="muted">
+        {{ notification.created_at|date:"d.m.Y H:i" }}
+      </p>
+      {% if notification.is_read %}
+        <span class="muted">Прочитано</span>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p class="muted">У тебя пока нет уведомлений.</p>
+  {% endfor %}
+</section>
+{% endblock %}

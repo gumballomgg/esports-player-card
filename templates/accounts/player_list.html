@@ -36,12 +36,11 @@
     {{ form.language }}
   </div>
 
-
   <button type="submit" class="btn btn-primary">Найти</button>
   <a class="btn btn-secondary" href="{% url 'accounts:player_list' %}">Сбросить</a>
 </form>
 
-<p class="muted">Найдено: {{ players|length }}</p>
+<p class="muted">Найдено: {{ page_obj.paginator.count }}</p>
 
 <div class="grid-3">
   {% for player in players %}
@@ -59,4 +58,19 @@
     <p class="muted">Никого не найдено. Попробуйте изменить запрос.</p>
   {% endfor %}
 </div>
+
+{% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a class="btn btn-secondary" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">Назад</a>
+    {% endif %}
+
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+      <a class="btn btn-secondary" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Далее</a>
+    {% endif %}
+  </div>
+{% endif %}
+
 {% endblock %}

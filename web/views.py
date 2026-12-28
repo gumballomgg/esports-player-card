@@ -2,7 +2,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib import messages
-from .models import Team, TeamApplication
+from django.core.paginator import Paginator
+from .models import Team, TeamApplication, Notification
 from .forms import TeamForm
 
 
@@ -13,7 +14,15 @@ def home(request):
 
 def team_list(request):
     teams = Team.objects.all().order_by("name")
-    return render(request, "web/team_list.html", {"teams": teams})
+
+    paginator = Paginator(teams, 10)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, "web/team_list.html", {
+        "teams": page_obj,
+        "page_obj": page_obj,
+    })
 
 
 @login_required
@@ -59,6 +68,7 @@ def team_detail(request, team_id):
         "can_apply": can_apply,
     })
 
+
 @login_required
 @require_POST
 def team_apply(request, team_id):
@@ -87,9 +97,17 @@ def team_apply(request, team_id):
             team=team,
             player=request.user
         )
+
+        Notification.objects.create(
+            recipient=team.captain,
+            message=f"Игрок {request.user.username} подал заявку в команду {team.name}."
+        )
+
         messages.success(request, "Заявка успешно отправлена!")
 
     return redirect("web:team_detail", team_id=team.id)
+
+
 @login_required
 def team_applications(request, team_id):
     team = get_object_or_404(Team, id=team_id)
@@ -132,14 +150,27 @@ def application_update(request, application_id, action):
             application.team.members.add(application.player)
             application.status = "accepted"
             application.save(update_fields=["status"])
+
+            Notification.objects.create(
+                recipient=application.player,
+                message=f"Твою заявку в команду {application.team.name} приняли!"
+            )
+
             messages.success(request, "Игрок принят в команду!")
 
     elif action == "reject":
         application.status = "rejected"
         application.save(update_fields=["status"])
+
+        Notification.objects.create(
+            recipient=application.player,
+            message=f"Твою заявку в команду {application.team.name} отклонили."
+        )
+
         messages.success(request, "Заявка отклонена.")
 
     return redirect("web:team_applications", team_id=application.team.id)
+
 
 @login_required
 def team_edit(request, team_id):
@@ -163,6 +194,8 @@ def team_edit(request, team_id):
         "form": form,
         "team": team,
     })
+
+
 @login_required
 @require_POST
 def team_delete(request, team_id):
@@ -176,3 +209,30 @@ def team_delete(request, team_id):
     messages.success(request, "Команда успешно удалена!")
 
     return redirect("web:team_list")
+
+@login_required
+@require_POST
+def team_remove_member(request, team_id, user_id):
+    team = get_object_or_404(Team, id=team_id)
+
+    if team.captain != request.user:
+        messages.error(request, "Исключать участников может только капитан.")
+
+    elif team.captain.id == user_id:
+        messages.error(request, "Нельзя исключить капитана команды.")
+
+    elif not team.members.filter(id=user_id).exists():
+        messages.error(request, "Такого участника нет в команде.")
+
+    else:
+        member = team.members.get(id=user_id)
+        team.members.remove(member)
+
+        Notification.objects.create(
+            recipient=member,
+            message=f"Тебя исключили из команды {team.name}."
+        )
+
+        messages.success(request, "Участник исключён из команды.")
+
+    return redirect("web:team_detail", team_id=team.id)

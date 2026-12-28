@@ -14,4 +14,6 @@ urlpatterns = [
     path("account/delete/", views.account_delete, name="account_delete"),
     path("moderation/", views.moderation_panel, name="moderation_panel"),
     path("moderation/<int:user_id>/update/", views.moderation_update, name="moderation_update"),
+    path("me/invitations/", views.my_applications, name="my_applications"),
+    path("me/notifications/", views.my_notifications, name="my_notifications"),
 ]
