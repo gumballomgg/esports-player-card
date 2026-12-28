@@ -1,33 +1,132 @@
 {% extends "base.html" %}
 
-{% block title %}Карточка игрока для CS2 и Dota 2{% endblock %}
+{% block title %}EPC — Esports Player Card{% endblock %}
 
 {% block content %}
-<section class="hero">
-  <h1>Карточка игрока для CS2 и Dota 2</h1>
-  <p class="muted">Покажите подтверждённый уровень и найдите команду</p>
-  <div class="actions">
-    {% if user.is_authenticated %}
-      <a class="btn btn-primary" href="{% url 'accounts:player_detail' user.username %}">Моя карточка</a>
-    {% else %}
-      <a class="btn btn-primary" href="{% url 'accounts:register' %}">Создать карточку</a>
-    {% endif %}
-    <a class="btn btn-secondary" href="{% url 'accounts:player_list' %}">Найти игрока</a>
+
+<section class="hero hero-main">
+
+  <div class="hero-content">
+    <div class="hero-label">
+      <span class="hero-label-dot"></span>
+      ESPORTS PLAYER PLATFORM
+    </div>
+
+    <h1>
+      ТВОЯ ИГРА.
+      <span>ТВОЯ КОМАНДА.</span>
+      ТВОЙ УРОВЕНЬ.
+    </h1>
+
+    <p class="hero-description">
+      Создай игровую карточку, покажи свои навыки
+      и найди команду для новых побед.
+    </p>
+
+    <div class="actions">
+      {% if user.is_authenticated %}
+        <a class="btn btn-primary" href="{% url 'accounts:player_detail' user.username %}">
+          Моя карточка →
+        </a>
+      {% else %}
+        <a class="btn btn-primary" href="{% url 'accounts:register' %}">
+          Создать карточку →
+        </a>
+      {% endif %}
+
+      <a class="btn btn-secondary" href="{% url 'accounts:player_list' %}">
+        Найти игрока
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-visual-glow"></div>
+    <div class="hero-visual-card">
+      <div class="visual-top">
+        <span>EPC / 001</span>
+        <span class="visual-status">PLAYER CARD</span>
+      </div>
+
+      <div class="visual-emblem">E</div>
+
+      <div class="visual-bottom">
+        <span>COMPETE.</span>
+        <span>CONNECT.</span>
+        <span>WIN.</span>
+      </div>
+    </div>
+    <div class="visual-decoration">EPC</div>
+  </div>
+
+</section>
+
+<section class="home-section">
+
+  <div class="section-heading">
+    <div>
+      <span class="section-label">PLATFORM FEATURES</span>
+      <h2>Всё для твоей игры</h2>
+    </div>
+    <p class="muted">Твой следующий шаг начинается здесь.</p>
+  </div>
+
+  <div class="grid-3">
+
+    <div class="card feature-card">
+      <div class="feature-number">01</div>
+      <div class="feature-icon">◈</div>
+      <h3>Игровой профиль</h3>
+      <p class="muted">
+        Собери информацию о себе, укажи игру,
+        роль, регион и язык общения.
+      </p>
+    </div>
+
+    <div class="card feature-card">
+      <div class="feature-number">02</div>
+      <div class="feature-icon">⌘</div>
+      <h3>Команды</h3>
+      <p class="muted">
+        Создавай команды, находи игроков
+        и собирай собственный состав.
+      </p>
+    </div>
+
+    <div class="card feature-card">
+      <div class="feature-number">03</div>
+      <div class="feature-icon">⌕</div>
+      <h3>Поиск игроков</h3>
+      <p class="muted">
+        Используй фильтры и находи игроков
+        по игре, роли, региону и языку.
+      </p>
+    </div>
+
+  </div>
+
+</section>
+
+<section class="games-section">
+  <div>
+    <span class="section-label">SUPPORTED GAMES</span>
+    <h2>Выбери свою игру</h2>
+    <p class="muted">Находи единомышленников и собирай команду.</p>
+  </div>
+
+  <div class="games-grid">
+    <div class="game-card game-cs">
+      <span class="game-tag">TACTICAL FPS</span>
+      <h3>COUNTER-STRIKE 2</h3>
+      <span class="game-arrow">↗</span>
+    </div>
+
+    <div class="game-card game-dota">
+      <span class="game-tag">MOBA</span>
+      <h3>DOTA 2</h3>
+      <span class="game-arrow">↗</span>
+    </div>
   </div>
 </section>
 
-<section class="grid-3">
-  <div class="card">
-    <h3>Подтверждённые данные</h3>
-    <p class="muted">Статистику мы берём из Steam, Leetify, FACEIT и OpenDota, а не со слов игрока.</p>
-  </div>
-  <div class="card">
-    <h3>Отзывы капитанов</h3>
-    <p class="muted">Репутацию создают оценки капитанов после реальных турниров.</p>
-  </div>
-  <div class="card">
-    <h3>Быстрый поиск</h3>
-    <p class="muted">Фильтры по игре, рейтингу, роли, региону и языку.</p>
-  </div>
-</section>
 {% endblock %}

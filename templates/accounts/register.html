@@ -3,15 +3,51 @@
 {% block title %}Регистрация — Esports Player Card{% endblock %}
 
 {% block content %}
-<section class="card form-box">
-  <h1>Регистрация</h1>
+<section class="auth-page">
+  <div class="auth-card">
 
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
-  </form>
+    <div class="auth-logo">
+      <span>E</span>PC
+    </div>
 
-  <p class="muted">Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войти</a></p>
+    <span class="eyebrow">СОЗДАНИЕ АККАУНТА</span>
+    <h1>Присоединяйся к EPC</h1>
+    <p class="muted auth-description">
+      Создай профиль игрока и найди свою команду.
+    </p>
+
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-errors">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="team-form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+
+          {% if field.help_text %}
+            <small class="muted">{{ field.help_text }}</small>
+          {% endif %}
+
+          {% if field.errors %}
+            <div class="form-errors">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-primary auth-submit">
+        Зарегистрироваться
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <span class="muted">Уже есть аккаунт?</span>
+      <a href="{% url 'accounts:login' %}">Войти</a>
+    </div>
+
+  </div>
 </section>
 {% endblock %}

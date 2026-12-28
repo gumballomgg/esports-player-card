@@ -1,18 +1,62 @@
 {% extends "base.html" %}
-{% block title %}Редактировать {{ team.name }}{% endblock %}
+
+{% block title %}Редактировать {{ team.name }} — EPC{% endblock %}
+
 {% block content %}
-<section class="card">
-  <h1>Редактировать команду</h1>
+<div class="team-form-page">
 
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
+  <div class="team-form-heading">
+    <span class="section-label">TEAM MANAGEMENT</span>
+    <h1>Редактирование команды</h1>
+    <p class="muted">Измени информацию о команде и сохрани обновления.</p>
+  </div>
 
-    <button class="btn btn-primary" type="submit">Сохранить изменения</button>
+  <section class="team-form-card">
 
-    <a class="btn btn-secondary" href="{% url 'web:team_detail' team.id %}">
-      Отмена
-    </a>
-  </form>
-</section>
+    <div class="team-form-card-heading">
+      <div class="team-form-icon">E</div>
+      <div>
+        <h2>{{ team.name }}</h2>
+        <span>НАСТРОЙКИ КОМАНДЫ</span>
+      </div>
+    </div>
+
+    <form method="post" class="team-form">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-errors">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="team-form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+
+          {% if field.help_text %}
+            <small>{{ field.help_text }}</small>
+          {% endif %}
+
+          {% if field.errors %}
+            <div class="form-errors">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div class="team-form-actions">
+        <button class="btn btn-primary" type="submit">
+          Сохранить изменения →
+        </button>
+
+        <a class="btn btn-secondary" href="{% url 'web:team_detail' team.id %}">
+          Отмена
+        </a>
+      </div>
+    </form>
+
+  </section>
+
+</div>
 {% endblock %}

@@ -3,21 +3,58 @@
 {% block title %}Уведомления — Esports Player Card{% endblock %}
 
 {% block content %}
-<h1>Уведомления</h1>
+<section class="notifications-page">
 
-<section class="card">
-  {% for notification in notifications %}
-    <div class="card">
-      <p>{{ notification.message }}</p>
-      <p class="muted">
-        {{ notification.created_at|date:"d.m.Y H:i" }}
-      </p>
-      {% if notification.is_read %}
-        <span class="muted">Прочитано</span>
-      {% endif %}
+  <div class="team-form-heading">
+    <div>
+      <span class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
+      <h1>Уведомления</h1>
+      <p class="muted">Здесь отображаются события, связанные с твоим аккаунтом и командами.</p>
     </div>
-  {% empty %}
-    <p class="muted">У тебя пока нет уведомлений.</p>
-  {% endfor %}
+  </div>
+
+  <section class="notifications-panel">
+    <div class="notifications-heading">
+      <div>
+        <span class="applications-label">АКТИВНОСТЬ АККАУНТА</span>
+        <h2>Последние события</h2>
+      </div>
+      <span class="notifications-heading-icon">♧</span>
+    </div>
+
+    <div class="notifications-list">
+      {% for notification in notifications %}
+        <article class="notification-item {% if not notification.is_read %}notification-unread{% else %}notification-read{% endif %}">
+          <div class="notification-indicator">
+            {% if notification.is_read %}
+              <span class="notification-check">✓</span>
+            {% else %}
+              <span class="notification-dot"></span>
+            {% endif %}
+          </div>
+
+          <div class="notification-content">
+            <p>{{ notification.message }}</p>
+            <span class="notification-date">
+              {{ notification.created_at|date:"d.m.Y H:i" }}
+            </span>
+          </div>
+
+          {% if notification.is_read %}
+            <span class="notification-read-label">Прочитано</span>
+          {% else %}
+            <span class="notification-new-label">Новое</span>
+          {% endif %}
+        </article>
+      {% empty %}
+        <div class="notifications-empty">
+          <span>♧</span>
+          <h3>Пока тихо</h3>
+          <p class="muted">У тебя пока нет уведомлений.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
 </section>
 {% endblock %}

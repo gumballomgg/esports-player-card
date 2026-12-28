@@ -1,68 +1,124 @@
 {% extends "base.html" %}
-{% block title %}{{ team.name }} — Esports Player Card{% endblock %}
+
+{% block title %}{{ team.name }} — EPC{% endblock %}
+
 {% block content %}
-<section class="card">
-  <h1>{{ team.name }}</h1>
+<section class="team-profile">
 
-  <p><strong>Игра:</strong> {{ team.get_game_display }}</p>
-  <p><strong>Капитан:</strong> {{ team.captain.username }}</p>
+  <div class="team-profile-header">
+    <div class="team-emblem">E</div>
 
-  {% if team.description %}
-    <p>{{ team.description }}</p>
-  {% else %}
-    <p class="muted">Описание не заполнено.</p>
-  {% endif %}
-
-  <h3>Участники</h3>
-
-  <ul>
-    {% for member in team.members.all %}
-      <li>
-        <a href="{% url 'accounts:player_detail' member.username %}">
-          {{ member.username }}
-        </a>
-
-        {% if user == team.captain and member != team.captain %}
-          <form method="post" action="{% url 'web:team_remove_member' team.id member.id %}">
-            {% csrf_token %}
-            <button class="btn btn-secondary" type="submit">
-              Исключить
-            </button>
-          </form>
-        {% endif %}
-      </li>
-    {% empty %}
-      <li>Участников пока нет.</li>
-    {% endfor %}
-  </ul>
-
-{% if user == team.captain %}
-  <div class="actions">
-    <a class="btn btn-primary" href="{% url 'web:team_edit' team.id %}">
-      Редактировать команду
-    </a>
-
-    <form method="post" action="{% url 'web:team_delete' team.id %}">
-      {% csrf_token %}
-      <button class="btn btn-secondary" type="submit">
-        Удалить команду
-      </button>
-    </form>
+    <div class="team-heading">
+      <span class="section-label">TEAM PROFILE</span>
+      <h1>{{ team.name }}</h1>
+      <span class="team-game">{{ team.get_game_display }}</span>
+    </div>
   </div>
-{% endif %}
+
+  <div class="team-description">
+    <span class="profile-section-label">О КОМАНДЕ</span>
+    {% if team.description %}
+      <p>{{ team.description }}</p>
+    {% else %}
+      <p class="muted">Описание команды пока не заполнено.</p>
+    {% endif %}
+  </div>
+
+  <div class="team-captain">
+    <span class="profile-section-label">КАПИТАН КОМАНДЫ</span>
+    <a href="{% url 'accounts:player_detail' team.captain.username %}">
+      {{ team.captain.username }} ↗
+    </a>
+  </div>
+
+  <div class="team-members-section">
+    <div class="team-section-heading">
+      <div>
+        <span class="section-label">TEAM ROSTER</span>
+        <h2>Состав команды</h2>
+      </div>
+      <span class="team-members-count">{{ team.members.count }} игроков</span>
+    </div>
+
+    <div class="team-members-list">
+      {% for member in team.members.all %}
+        <div class="team-member">
+          <div class="team-member-avatar">
+            {{ member.username|first|upper }}
+          </div>
+
+          <div class="team-member-info">
+            <a href="{% url 'accounts:player_detail' member.username %}">
+              {{ member.username }}
+            </a>
+            {% if member == team.captain %}
+              <span>КАПИТАН</span>
+            {% else %}
+              <span>УЧАСТНИК</span>
+            {% endif %}
+          </div>
+
+          {% if user == team.captain and member != team.captain %}
+            <form method="post" action="{% url 'web:team_remove_member' team.id member.id %}">
+              {% csrf_token %}
+              <button class="btn btn-remove" type="submit">
+                Исключить
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="muted">Участников пока нет.</p>
+      {% endfor %}
+    </div>
+  </div>
 
   {% if user == team.captain %}
-  <a class="btn btn-primary" href="{% url 'web:team_applications' team.id %}">
-    Заявки команды ({{ team.applications.count }})
-  </a>
-{% endif %}
+    <div class="team-management">
+      <span class="section-label">TEAM MANAGEMENT</span>
+      <h3>Управление командой</h3>
 
-  <a class="btn btn-secondary" href="{% url 'web:team_list' %}">← Ко всем командам</a>
+      <div class="actions">
+        <a class="btn btn-primary" href="{% url 'web:team_edit' team.id %}">
+          Редактировать
+        </a>
+
+        <a class="btn btn-secondary" href="{% url 'web:team_applications' team.id %}">
+          Заявки команды ({{ team.applications.count }})
+        </a>
+
+        <form method="post" action="{% url 'web:team_delete' team.id %}">
+          {% csrf_token %}
+          <button class="btn btn-secondary" type="submit">
+            Удалить команду
+          </button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+
   {% if can_apply %}
-  <form method="post" action="{% url 'web:team_apply' team.id %}">
-    {% csrf_token %}
-    <button class="btn btn-primary" type="submit">Подать заявку</button>
-  </form>
-{% endif %}
+    <div class="team-apply-section">
+      <div>
+        <h3>Хочешь вступить в команду?</h3>
+        <p class="muted">Отправь заявку капитану команды.</p>
+      </div>
+
+      <form method="post" action="{% url 'web:team_apply' team.id %}">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit">
+          Подать заявку →
+        </button>
+      </form>
+    </div>
+  {% endif %}
+
+  <div class="team-profile-footer">
+    <a class="back-link" href="{% url 'web:team_list' %}">
+      ← Ко всем командам
+    </a>
+    <span class="profile-footer-logo">EPC / TEAM CARD</span>
+  </div>
+
 </section>
 {% endblock %}

@@ -1,36 +1,83 @@
 {% extends "base.html" %}
 
-{% block title %}{{ player.username }} — Esports Player Card{% endblock %}
+{% block title %}{{ player.username }} — EPC{% endblock %}
 
 {% block content %}
-<section class="card">
-  {% if player.avatar_url %}
-    <img class="avatar" src="{{ player.avatar_url }}" alt="Аватарка {{ player.username }}">
-  {% endif %}
+<section class="player-profile">
 
-  <h1>{{ player.username }}</h1>
+  <div class="player-profile-top">
+    <div class="player-identity">
+      <div class="player-avatar">
+        {% if player.avatar_url %}
+          <img src="{{ player.avatar_url }}" alt="Аватар {{ player.username }}">
+        {% else %}
+          <span>{{ player.username|first|upper }}</span>
+        {% endif %}
+      </div>
 
-  {% if player.is_organizer %}
-    <p><strong>Организатор турнира</strong></p>
-  {% endif %}
+      <div class="player-info">
+        <span class="section-label">PLAYER PROFILE</span>
+        <h1>{{ player.username }}</h1>
 
-  {% if player.description %}
-    <p>{{ player.description }}</p>
-  {% else %}
-    <p class="muted">Описание не заполнено.</p>
-  {% endif %}
+        {% if player.is_organizer %}
+          <span class="organizer-badge">✦ Организатор турнира</span>
+        {% else %}
+          <span class="player-status">Участник платформы EPC</span>
+        {% endif %}
+      </div>
+    </div>
 
-  <h3>Игровой профиль</h3>
+    {% if user == player %}
+      <a class="btn btn-primary" href="{% url 'accounts:profile_edit' %}">
+        Редактировать профиль
+      </a>
+    {% endif %}
+  </div>
 
-  <p><strong>Игра:</strong> {{ player.get_game_display|default:"Не указана" }}</p>
-  <p><strong>Роль:</strong> {{ player.get_role_display|default:"Не указана" }}</p>
-  <p><strong>Регион:</strong> {{ player.get_region_display|default:"Не указан" }}</p>
-  <p><strong>Язык:</strong> {{ player.get_language_display|default:"Не указан" }}</p>
+  <div class="player-description">
+    <span class="profile-section-label">ОБ ИГРОКЕ</span>
+    {% if player.description %}
+      <p>{{ player.description }}</p>
+    {% else %}
+      <p class="muted">Игрок пока не добавил описание.</p>
+    {% endif %}
+  </div>
 
-  {% if user == player %}
-    <p><a class="btn btn-secondary" href="{% url 'accounts:profile_edit' %}">Редактировать профиль</a></p>
-  {% endif %}
+  <div class="player-game-section">
+    <div class="profile-section-heading">
+      <span class="section-label">GAMING INFORMATION</span>
+      <h2>Игровой профиль</h2>
+    </div>
 
-  <p><a href="{% url 'accounts:player_list' %}">← Ко всем игрокам</a></p>
+    <div class="player-stats-grid">
+      <div class="player-stat">
+        <span class="player-stat-label">ИГРА</span>
+        <strong>{{ player.get_game_display|default:"Не указана" }}</strong>
+      </div>
+
+      <div class="player-stat">
+        <span class="player-stat-label">РОЛЬ</span>
+        <strong>{{ player.get_role_display|default:"Не указана" }}</strong>
+      </div>
+
+      <div class="player-stat">
+        <span class="player-stat-label">РЕГИОН</span>
+        <strong>{{ player.get_region_display|default:"Не указан" }}</strong>
+      </div>
+
+      <div class="player-stat">
+        <span class="player-stat-label">ЯЗЫК</span>
+        <strong>{{ player.get_language_display|default:"Не указан" }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="player-profile-footer">
+    <a class="back-link" href="{% url 'accounts:player_list' %}">
+      ← Ко всем игрокам
+    </a>
+    <span class="profile-footer-logo">EPC / PLAYER CARD</span>
+  </div>
+
 </section>
 {% endblock %}

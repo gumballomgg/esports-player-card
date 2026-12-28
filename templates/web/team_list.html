@@ -1,47 +1,110 @@
 {% extends "base.html" %}
 
-{% block title %}Команды — Esports Player Card{% endblock %}
+{% block title %}Команды — EPC{% endblock %}
 
 {% block content %}
-<h1>Команды</h1>
 
-<div class="actions">
-  {% if user.is_authenticated %}
-    <a class="btn btn-primary" href="{% url 'web:team_create' %}">Создать команду</a>
-  {% endif %}
-</div>
+<div class="team-list-page">
 
-<p class="muted">Всего команд: {{ page_obj.paginator.count }}</p>
-
-<div class="grid-3">
-  {% for team in teams %}
-    <div class="card">
-      <h3>
-        <a href="{% url 'web:team_detail' team.id %}">{{ team.name }}</a>
-      </h3>
-      <p><strong>Игра:</strong> {{ team.get_game_display }}</p>
-      <p><strong>Капитан:</strong> {{ team.captain.username }}</p>
-      <p><strong>Участников:</strong> {{ team.members.count }}</p>
-      <p class="muted">{{ team.description }}</p>
-      <a class="btn btn-secondary" href="{% url 'web:team_detail' team.id %}">Подробнее</a>
+  <div class="team-list-heading">
+    <div>
+      <span class="section-label">FIND YOUR TEAM</span>
+      <h1>Игровые команды</h1>
+      <p class="muted">Находи игроков, вступай в составы и создавай собственные команды.</p>
     </div>
-  {% empty %}
-    <p class="muted">Пока нет созданных команд.</p>
-  {% endfor %}
-</div>
 
-{% if page_obj.has_other_pages %}
-  <div class="pagination">
-    {% if page_obj.has_previous %}
-      <a class="btn btn-secondary" href="?page={{ page_obj.previous_page_number }}">Назад</a>
-    {% endif %}
-
-    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
-
-    {% if page_obj.has_next %}
-      <a class="btn btn-secondary" href="?page={{ page_obj.next_page_number }}">Далее</a>
+    {% if user.is_authenticated %}
+      <a class="btn btn-primary" href="{% url 'web:team_create' %}">
+        + Создать команду
+      </a>
     {% endif %}
   </div>
-{% endif %}
+
+  <div class="team-list-summary">
+    <div>
+      <span class="team-summary-number">{{ page_obj.paginator.count }}</span>
+      <span class="team-summary-label">КОМАНД НА ПЛАТФОРМЕ</span>
+    </div>
+    <span class="section-label">EPC / TEAMS</span>
+  </div>
+
+  <div class="team-list-grid">
+    {% for team in teams %}
+      <article class="team-list-card">
+
+        <div class="team-card-top">
+          <div class="team-card-emblem">E</div>
+          <span class="team-card-game">{{ team.get_game_display }}</span>
+        </div>
+
+        <div class="team-card-content">
+          <h3>
+            <a href="{% url 'web:team_detail' team.id %}">
+              {{ team.name }}
+            </a>
+          </h3>
+
+          {% if team.description %}
+            <p class="team-card-description">{{ team.description|truncatechars:110 }}</p>
+          {% else %}
+            <p class="team-card-description muted">Описание команды не добавлено.</p>
+          {% endif %}
+        </div>
+
+        <div class="team-card-info">
+          <div>
+            <span>КАПИТАН</span>
+            <a href="{% url 'accounts:player_detail' team.captain.username %}">
+              {{ team.captain.username }}
+            </a>
+          </div>
+
+          <div>
+            <span>СОСТАВ</span>
+            <strong>{{ team.members.count }} игроков</strong>
+          </div>
+        </div>
+
+        <a class="team-card-link" href="{% url 'web:team_detail' team.id %}">
+          Открыть команду <span>↗</span>
+        </a>
+
+      </article>
+    {% empty %}
+      <div class="team-list-empty">
+        <div class="team-empty-icon">⌘</div>
+        <h3>Команд пока нет</h3>
+        <p class="muted">Стань первым, кто создаст команду на EPC.</p>
+
+        {% if user.is_authenticated %}
+          <a class="btn btn-primary" href="{% url 'web:team_create' %}">
+            Создать первую команду
+          </a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+    <div class="pagination team-pagination">
+
+      {% if page_obj.has_previous %}
+        <a class="btn btn-secondary" href="?page={{ page_obj.previous_page_number }}">
+          ← Назад
+        </a>
+      {% endif %}
+
+      <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+      {% if page_obj.has_next %}
+        <a class="btn btn-secondary" href="?page={{ page_obj.next_page_number }}">
+          Далее →
+        </a>
+      {% endif %}
+
+    </div>
+  {% endif %}
+
+</div>
 
 {% endblock %}

@@ -1,20 +1,70 @@
 {% extends "base.html" %}
+
 {% block title %}Редактировать профиль — Esports Player Card{% endblock %}
+
 {% block content %}
-<section class="card form-box">
-  <h1>Редактировать профиль</h1>
+<section class="team-form-page">
+  <div class="team-form-heading">
+    <div>
+      <span class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
+      <h1>Редактирование профиля</h1>
+      <p class="muted">Обновите информацию о себе и своём игровом профиле.</p>
+    </div>
+  </div>
 
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-primary">Сохранить</button>
-  </form>
+  <div class="team-form-card">
+    <div class="team-form-card-heading">
+      <div class="team-form-icon">✦</div>
+      <div>
+        <h2>Информация профиля</h2>
+        <p class="muted">Изменения сохраняются после нажатия кнопки.</p>
+      </div>
+    </div>
 
-  <p><a href="{% url 'accounts:player_detail' user.username %}">Отмена</a></p>
-  <p>
-  <a class="btn btn-secondary" href="{% url 'accounts:account_delete' %}">
-    Удалить аккаунт
-  </a>
-  </p>
+    <form method="post" class="team-form">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-errors">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="team-form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+
+          {% if field.help_text %}
+            <small class="muted">{{ field.help_text }}</small>
+          {% endif %}
+
+          {% if field.errors %}
+            <div class="form-errors">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div class="team-form-actions">
+        <button type="submit" class="btn btn-primary">
+          Сохранить изменения
+        </button>
+        <a class="btn btn-secondary"
+           href="{% url 'accounts:player_detail' user.username %}">
+          Отмена
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <div class="team-form-card danger-zone">
+    <h2>Удаление аккаунта</h2>
+    <p class="muted">
+      Это действие может привести к безвозвратной потере данных аккаунта.
+    </p>
+    <a class="btn btn-secondary" href="{% url 'accounts:account_delete' %}">
+      Перейти к удалению аккаунта
+    </a>
+  </div>
 </section>
 {% endblock %}

@@ -1,27 +1,71 @@
 <header class="site-header">
   <div class="container header-inner">
-    <a class="logo" href="{% url 'web:home' %}">EPC</a>
+
+    <a class="logo" href="{% url 'web:home' %}">
+      <span class="logo-accent">E</span>PC
+      <span class="logo-subtitle">ESPORTS</span>
+    </a>
+
     <nav class="nav">
-      <a href="/players/">Игроки</a>
-      <a href="/teams/">Команды</a>
+      <a href="{% url 'web:home' %}">Главная</a>
+      <a href="{% url 'accounts:player_list' %}">Игроки</a>
+      <a href="{% url 'web:team_list' %}">Команды</a>
     </nav>
+
     <div class="header-right">
       {% if user.is_authenticated %}
         <details class="user-menu">
-          <summary>{{ user.get_username }}</summary>
+          <summary>
+            <span class="user-menu-avatar">
+              {{ user.username|first|upper }}
+            </span>
+            <span class="user-menu-name">
+              {{ user.get_username }}
+            </span>
+            <span class="user-menu-arrow">⌄</span>
+          </summary>
+
           <div class="user-menu-list">
-            <a href="{% url 'accounts:profile_edit' %}">Мой кабинет</a>
-            <a href="{% url 'accounts:my_applications' %}">Приглашения и заявки</a>
-            <a href="{% url 'accounts:my_notifications' %}">Уведомления</a>
-            <form method="post" action="/logout/">
+            <div class="menu-heading">АККАУНТ</div>
+
+            <a href="{% url 'accounts:profile_edit' %}">
+              Мой кабинет
+            </a>
+
+            <a href="{% url 'accounts:my_applications' %}">
+              Приглашения и заявки
+            </a>
+
+            <a href="{% url 'accounts:my_notifications' %}">
+              Уведомления
+            </a>
+
+            {% if user.is_staff %}
+              <a href="{% url 'accounts:moderation_panel' %}">
+                Панель модератора
+              </a>
+            {% endif %}
+
+            <div class="menu-divider"></div>
+
+            <form method="post" action="{% url 'accounts:logout' %}">
               {% csrf_token %}
-              <button type="submit" class="btn-link">Выйти</button>
+              <button type="submit" class="btn-link">
+                Выйти из аккаунта
+              </button>
             </form>
           </div>
         </details>
+
       {% else %}
-        <a class="btn btn-primary" href="/login/">Войти</a>
+        <a class="btn btn-primary" href="{% url 'accounts:login' %}">
+          Войти
+        </a>
+        <a class="btn btn-secondary" href="{% url 'accounts:register' %}">
+          Регистрация
+        </a>
       {% endif %}
     </div>
+
   </div>
 </header>

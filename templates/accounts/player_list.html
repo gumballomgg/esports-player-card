@@ -1,76 +1,168 @@
 {% extends "base.html" %}
 
-{% block title %}Игроки — Esports Player Card{% endblock %}
+{% block title %}Игроки — EPC{% endblock %}
 
 {% block content %}
-<h1>Игроки</h1>
 
-<form method="get" class="filter-form">
-  <div class="filter-field">
-    <label for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>
-    {{ form.q }}
-  </div>
+<div class="player-list-page">
 
-  <label class="checkbox-label">
-    {{ form.only_organizers }}
-    {{ form.only_organizers.label }}
-  </label>
-
-  <div class="filter-field">
-    <label for="{{ form.game.id_for_label }}">{{ form.game.label }}</label>
-    {{ form.game }}
-  </div>
-
-  <div class="filter-field">
-    <label for="{{ form.role.id_for_label }}">{{ form.role.label }}</label>
-    {{ form.role }}
-  </div>
-
-  <div class="filter-field">
-    <label for="{{ form.region.id_for_label }}">{{ form.region.label }}</label>
-    {{ form.region }}
-  </div>
-
-  <div class="filter-field">
-    <label for="{{ form.language.id_for_label }}">{{ form.language.label }}</label>
-    {{ form.language }}
-  </div>
-
-  <button type="submit" class="btn btn-primary">Найти</button>
-  <a class="btn btn-secondary" href="{% url 'accounts:player_list' %}">Сбросить</a>
-</form>
-
-<p class="muted">Найдено: {{ page_obj.paginator.count }}</p>
-
-<div class="grid-3">
-  {% for player in players %}
-    <div class="card">
-      {% if player.avatar_url %}
-        <img class="avatar" src="{{ player.avatar_url }}" alt="Аватарка {{ player.username }}">
-      {% endif %}
-      <h3><a href="{% url 'accounts:player_detail' player.username %}">{{ player.username }}</a></h3>
-      {% if player.is_organizer %}
-        <p><strong>Организатор турнира</strong></p>
-      {% endif %}
-      <p class="muted">{{ player.description }}</p>
+  <div class="player-list-heading">
+    <div>
+      <span class="section-label">DISCOVER PLAYERS</span>
+      <h1>Поиск игроков</h1>
+      <p class="muted">Находи единомышленников и собирай состав для своей игры.</p>
     </div>
-  {% empty %}
-    <p class="muted">Никого не найдено. Попробуйте изменить запрос.</p>
-  {% endfor %}
-</div>
-
-{% if page_obj.has_other_pages %}
-  <div class="pagination">
-    {% if page_obj.has_previous %}
-      <a class="btn btn-secondary" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">Назад</a>
-    {% endif %}
-
-    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
-
-    {% if page_obj.has_next %}
-      <a class="btn btn-secondary" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Далее</a>
-    {% endif %}
+    <div class="player-list-counter">
+      <strong>{{ page_obj.paginator.count }}</strong>
+      <span>ИГРОКОВ</span>
+    </div>
   </div>
-{% endif %}
+
+  <form method="get" class="player-filter-panel">
+
+    <div class="filter-panel-heading">
+      <span class="section-label">PLAYER SEARCH</span>
+      <span class="filter-hint">Настрой параметры поиска</span>
+    </div>
+
+    <div class="player-filter-grid">
+
+      <div class="filter-field filter-search-field">
+        <label for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>
+        {{ form.q }}
+      </div>
+
+      <div class="filter-field">
+        <label for="{{ form.game.id_for_label }}">{{ form.game.label }}</label>
+        {{ form.game }}
+      </div>
+
+      <div class="filter-field">
+        <label for="{{ form.role.id_for_label }}">{{ form.role.label }}</label>
+        {{ form.role }}
+      </div>
+
+      <div class="filter-field">
+        <label for="{{ form.region.id_for_label }}">{{ form.region.label }}</label>
+        {{ form.region }}
+      </div>
+
+      <div class="filter-field">
+        <label for="{{ form.language.id_for_label }}">{{ form.language.label }}</label>
+        {{ form.language }}
+      </div>
+
+    </div>
+
+    <div class="player-filter-bottom">
+      <label class="checkbox-label">
+        {{ form.only_organizers }}
+        {{ form.only_organizers.label }}
+      </label>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">
+          Найти игроков →
+        </button>
+        <a class="btn btn-secondary" href="{% url 'accounts:player_list' %}">
+          Сбросить
+        </a>
+      </div>
+    </div>
+
+  </form>
+
+  <div class="player-results-heading">
+    <h2>Игроки платформы</h2>
+    <span>{{ page_obj.paginator.count }} найдено</span>
+  </div>
+
+  <div class="player-list-grid">
+
+    {% for player in players %}
+      <article class="player-list-card">
+
+        <div class="player-list-card-top">
+          <div class="player-list-avatar">
+            {% if player.avatar_url %}
+              <img src="{{ player.avatar_url }}" alt="Аватар {{ player.username }}">
+            {% else %}
+              <span>{{ player.username|first|upper }}</span>
+            {% endif %}
+          </div>
+
+          {% if player.is_organizer %}
+            <span class="player-organizer-tag">✦ ОРГАНИЗАТОР</span>
+          {% else %}
+            <span class="player-member-tag">ИГРОК</span>
+          {% endif %}
+        </div>
+
+        <h3>
+          <a href="{% url 'accounts:player_detail' player.username %}">
+            {{ player.username }}
+          </a>
+        </h3>
+
+        <p class="player-list-description">
+          {% if player.description %}
+            {{ player.description|truncatechars:100 }}
+          {% else %}
+            <span class="muted">Описание не добавлено.</span>
+          {% endif %}
+        </p>
+
+        <div class="player-list-details">
+          <div>
+            <span>ИГРА</span>
+            <strong>{{ player.get_game_display|default:"Не указана" }}</strong>
+          </div>
+
+          <div>
+            <span>РОЛЬ</span>
+            <strong>{{ player.get_role_display|default:"Не указана" }}</strong>
+          </div>
+        </div>
+
+        <a class="player-list-link" href="{% url 'accounts:player_detail' player.username %}">
+          Смотреть карточку <span>↗</span>
+        </a>
+
+      </article>
+
+    {% empty %}
+      <div class="player-list-empty">
+        <div class="player-empty-icon">⌕</div>
+        <h3>Игроки не найдены</h3>
+        <p class="muted">Попробуй изменить параметры поиска.</p>
+        <a class="btn btn-secondary" href="{% url 'accounts:player_list' %}">
+          Сбросить фильтры
+        </a>
+      </div>
+    {% endfor %}
+
+  </div>
+
+  {% if page_obj.has_other_pages %}
+    <div class="pagination player-list-pagination">
+
+      {% if page_obj.has_previous %}
+        <a class="btn btn-secondary" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
+          ← Назад
+        </a>
+      {% endif %}
+
+      <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+      {% if page_obj.has_next %}
+        <a class="btn btn-secondary" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
+          Далее →
+        </a>
+      {% endif %}
+
+    </div>
+  {% endif %}
+
+</div>
 
 {% endblock %}
